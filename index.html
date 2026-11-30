@@ -143,34 +143,60 @@
       </div>
     </section>
 
-    <section id="clustered" data-nav class="sec wide">
+    <section id="clustered" data-nav class="sec">
       <div class="txt">
         <p class="kicker">Step 5 · Imperfect starting data</p>
         <h2>Starting data clustered around a local peak</h2>
-        <p>All 8 starting experiments sit around a small hump near 2%, where the team has always worked. The real best is somewhere else. Run a few rounds and compare the strategies side by side.</p>
+        <p>All 8 starting experiments sit around a small hump near 2%, where the team has always worked. The real best is somewhere else.</p>
+        <p>Each round runs 4 experiments for every strategy. Switch between them to compare, then reveal the real curve.</p>
+        <table class="picks score7">
+          <tr><th>Best measured</th><th>after <b id="g7n"></b> rounds</th></tr>
+          <tr data-s="greedy"><td style="color:var(--greedy);font-weight:700">Greedy exploitation</td><td id="g7greedyb"></td></tr>
+          <tr data-s="explore"><td style="color:var(--explore);font-weight:700">Exploration</td><td id="g7exploreb"></td></tr>
+          <tr data-s="exploit"><td style="color:var(--exploit);font-weight:700">Exploitation</td><td id="g7exploitb"></td></tr>
+        </table>
+        <p class="note" id="g7desc"></p>
       </div>
       <div class="fig">
+        <div class="ctrl">
+          <div class="seg" id="g7strat"><button data-v="greedy" aria-pressed="true" style="--c:var(--greedy)">Greedy exploitation</button><button data-v="explore" aria-pressed="false" style="--c:var(--explore)">Exploration</button><button data-v="exploit" aria-pressed="false" style="--c:var(--exploit)">Exploitation</button></div>
+        </div>
         <div class="ctrl">
           <button class="primary" id="g7go">Run a round (4 experiments each)</button>
           <button id="g7reset">Reset</button>
           <label class="tg"><input type="checkbox" id="g7true"> reveal the real curve</label>
-          <span class="stats" style="margin:0">Rounds <b id="g7n"></b></span>
         </div>
-        <div class="trio">
-          <div><h4 style="--c:var(--greedy)">Greedy exploitation</h4><svg id="g7greedy" data-reserve="390" role="img" aria-label="Greedy strategy"></svg><div class="stats">Best measured <b id="g7greedyb"></b></div><p class="small">Keeps re-testing the hump it already knows. It never finds out there's something better.</p></div>
-          <div><h4 style="--c:var(--explore)">Exploration</h4><svg id="g7explore" data-reserve="390" role="img" aria-label="Exploration strategy"></svg><div class="stats">Best measured <b id="g7exploreb"></b></div><p class="small">Maps the whole range evenly. It learns a lot, but doesn't focus on the best region.</p></div>
-          <div><h4 style="--c:var(--exploit)">Exploitation</h4><svg id="g7exploit" data-reserve="390" role="img" aria-label="Exploitation strategy"></svg><div class="stats">Best measured <b id="g7exploitb"></b></div><p class="small">Checks unknown regions because they might hold something better, then focuses where it finds it.</p></div>
-        </div>
+        <svg id="g7" data-reserve="250" role="img" aria-label="Model and next picks for the selected strategy, starting from clustered data"></svg>
       </div>
     </section>
 
-    <section id="playground" data-nav class="sec wide">
-      <div class="txt">
+    <section id="playground" data-nav class="sec">
+      <div class="txt compact">
         <p class="kicker">Try it yourself</p>
         <h2>Playground</h2>
-        <p>All the controls in one place: mix strategies within one batch, compare more acquisition functions, or click anywhere on the chart to run your own experiment. <a href="playground.html" target="_blank" rel="noopener">Open full screen</a>.</p>
+        <p>Mix strategies in one batch, run rounds, or <b>click the chart</b> to run your own experiment anywhere.</p>
+        <div class="pg-group"><span class="pg-l">Start from</span>
+          <div class="seg" id="g8start"><button data-v="spread" aria-pressed="true">4 spread points</button><button data-v="empty" aria-pressed="false">No data</button><button data-v="cluster" aria-pressed="false">Local peak</button></div></div>
+        <div class="pg-group"><span class="pg-l">Next batch</span>
+          <div class="mix">
+            <label>Size <input type="number" id="g8q" min="1" max="8" value="4"></label>
+            <label style="color:var(--explore)">Explore <input type="number" id="g8exp" min="0" max="8" value="1"></label>
+            <label style="color:var(--greedy)">Greedy <input type="number" id="g8gr" min="0" max="8" value="0"></label>
+            <span style="color:var(--exploit)">Exploit <b id="g8log"></b></span>
+          </div></div>
+        <div class="pg-group"><span class="pg-l">Bottom chart shows</span>
+          <div class="seg" id="g8acq"><button data-v="exploit" aria-pressed="true" style="--c:var(--exploit)">Exploitation</button><button data-v="explore" aria-pressed="false" style="--c:var(--explore)">Exploration</button><button data-v="greedy" aria-pressed="false" style="--c:var(--greedy)">Greedy</button></div></div>
+        <div class="stats"><span>Experiments <b id="g8n"></b></span><span>Best measured <b id="g8best"></b></span></div>
+        <p class="pg-read" id="g8read">Hover the chart to inspect a point.</p>
       </div>
-      <iframe class="play" src="playground.html" title="Acquisition function playground" loading="lazy"></iframe>
+      <div class="fig">
+        <div class="ctrl">
+          <button class="primary" id="g8go">Run the batch</button>
+          <button id="g8reset">Reset</button>
+          <label class="tg"><input type="checkbox" id="g8true"> reveal the real curve</label>
+        </div>
+        <svg id="g8" data-reserve="230" role="img" aria-label="Playground: model, next batch and acquisition function. Click to add an experiment."></svg>
+      </div>
     </section>
 
     <footer>Simplified for illustration: one input, fixed model settings, simulated measurements. On the platform the same ideas work across many inputs and outputs at once. <a href="https://materials.zone">materials.zone</a></footer>

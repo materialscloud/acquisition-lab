@@ -224,17 +224,54 @@ const r0 = rng(7), START_DATA = START.map(x => measure(x, r0));
 // ---------- 6b. clustered ----------
 (() => {
   const S = ["greedy", "explore", "exploit"]; let st, rounds;
+  const DESC7 = {
+    greedy: "<b>Greedy</b> keeps re-testing the hump it already knows. It never finds out there's something better.",
+    explore: "<b>Exploration</b> maps the whole range evenly. It learns a lot, but doesn't focus on the best region.",
+    exploit: "<b>Exploitation</b> checks unknown regions because they might hold something better, then focuses where it finds it."
+  };
+  const getStrat = seg("g7strat", () => render());
   const reset = () => { const r = rng(11), base = CLUSTER.map(x => measure(x, r));
     st = Object.fromEntries(S.map((s, i) => [s, {data: base.slice(), r: rng(3 + i)}])); rounds = 0; render(); };
-  const render = () => { const show = $("g7true").checked;
-    S.forEach(s => { const d = st[s].data, picks = suggest(d, s);
-      const f7 = fit(d);
-      draw($("g7" + s), {h: 470, f: f7, data: d, picks, truth: show, yLabel: "", score: acq(f7, d, s, true), fresh: d.slice(CLUSTER.length + 4 * Math.max(rounds - 1, 0))});
-      $("g7" + s + "b").textContent = bestOf(d).toFixed(1); });
-    $("g7n").textContent = rounds; };
+  const render = () => { const s = getStrat(), d = st[s].data, f = fit(d);
+    draw($("g7"), {h: 520, f, data: d, picks: suggest(d, s), truth: $("g7true").checked, yTitle: "Quality score", topTitle: "TOP: what the model predicts",
+      fresh: rounds ? d.slice(-4) : [], score: acq(f, d, s)});
+    S.forEach(k => $("g7" + k + "b").textContent = bestOf(st[k].data).toFixed(1));
+    document.querySelectorAll(".score7 tr[data-s]").forEach(tr => tr.classList.toggle("on", tr.dataset.s === s));
+    $("g7desc").innerHTML = DESC7[s]; $("g7n").textContent = rounds; };
   RENDERS.push(() => render());
   $("g7go").onclick = () => { S.forEach(s => { const o = st[s]; o.data = o.data.concat(suggest(o.data, s).map(p => measure(p.x, o.r))); }); rounds++; render(); };
   $("g7reset").onclick = reset; $("g7true").onchange = render;
+  reset();
+})();
+
+// ---------- 8. playground ----------
+(() => {
+  let data, r, picks, hover = null, used = 0;
+  const STARTS = {spread: START, empty: [], cluster: CLUSTER};
+  const getStart = seg("g8start", () => reset()), getAcq = seg("g8acq", () => render());
+  const mix = () => { const cl = (v, a, b) => Math.min(b, Math.max(a, Math.round(+v || 0)));
+    const q = cl($("g8q").value, 1, 8), e = cl($("g8exp").value, 0, q), g = cl($("g8gr").value, 0, q - e);
+    $("g8q").value = q; $("g8exp").value = e; $("g8gr").value = g; $("g8log").textContent = q - e - g; return {q, e, g, x: q - e - g}; };
+  const plan = () => { const m = mix();
+    if (!data.length) { picks = suggest([], "sobol", m.q, r, used + 1); render(); return; }
+    const fant = data.slice(); picks = [];
+    [["exploit", m.x], ["greedy", m.g], ["explore", m.e]].forEach(([s, n]) => { if (!n) return;
+      const f = fit(fant.slice()), ps = suggest(fant, s, n);
+      ps.forEach(p => { picks.push(p); fant.push({x: p.x, y: f.at(p.x).mu, n: 1e-4}); }); });
+    render(); };
+  const render = () => { const f = fit(data), s = getAcq();
+    draw($("g8"), {h: 540, f, data, picks, truth: $("g8true").checked, yTitle: "Quality score", topTitle: "TOP: what the model predicts (click to measure)",
+      score: acq(f, data, s), probe: hover == null || !data.length ? null : {x: hover, mode: s, bar: Math.max(...data.map(o => f.at(o.x).mu))}});
+    $("g8n").textContent = data.length; $("g8best").textContent = data.length ? bestOf(data).toFixed(1) : "–";
+    if (hover != null) { const p = f.at(hover); $("g8read").innerHTML = `At <b>${pct(hover)}</b>: predicted <b>${p.mu.toFixed(1)} ± ${(2 * p.sd).toFixed(1)}</b>. Click to measure it.`; } };
+  const reset = () => { r = rng(9); used = 0; data = STARTS[getStart()].map(x => measure(x, r)); hover = null; plan(); };
+  RENDERS.push(() => render());
+  ["g8q", "g8exp", "g8gr"].forEach(id => $(id).onchange = plan);
+  $("g8go").onclick = () => { if (!data.length) used += picks.length; data = data.concat(picks.map(p => measure(p.x, r))); plan(); };
+  $("g8reset").onclick = reset; $("g8true").onchange = render;
+  const svg = $("g8"), toX = e => { const b = svg.getBoundingClientRect(), g = svg._geo; return ((e.clientX - b.left) / b.width * g.W - g.L) / (g.R - g.L); };
+  svg.addEventListener("pointermove", e => { const x = toX(e); if (e.pointerType !== "mouse" || x < 0 || x > 1) return; hover = x; render(); });
+  svg.addEventListener("click", e => { const x = toX(e); if (x < 0 || x > 1) return; data = data.concat([measure(x, r)]); hover = x; plan(); });
   reset();
 })();
 
