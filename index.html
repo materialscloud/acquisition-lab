@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acquisition Function Lab | MaterialsZone</title>
+<meta name="description" content="An interactive guide to how AI suggestions choose the next experiment: uncertainty, exploration, exploitation and what happens with imperfect starting data.">
+<link rel="icon" href="logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <img src="logo.svg" alt="MaterialsZone logo">
+  <span class="brand">MaterialsZone</span>
+  <span class="title">Acquisition Function Lab</span>
+  <span class="sp"></span>
+  <button id="theme" type="button">Dark mode</button>
+</header>
+
+<div class="layout">
+  <nav class="side" aria-label="Sections">
+    <ol>
+      <li><a href="#goal">1. What suggestions are for</a></li>
+      <li><a href="#scenario">2. One input, one output</a></li>
+      <li><a href="#curves">3. Many curves fit the data</a></li>
+      <li><a href="#next">4. Choosing the next experiments</a></li>
+      <li><a href="#run">5. Running the experiments</a></li>
+      <li><a href="#bad-start">6. Imperfect starting data</a></li>
+      <li><a class="sub" href="#no-data">No data at all</a></li>
+      <li><a class="sub" href="#clustered">Data around a local peak</a></li>
+      <li><a href="#playground">7. Playground</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <section id="goal" data-nav>
+      <p class="kicker">Acquisition Function Lab</p>
+      <h1>How AI suggestions choose your next experiment</h1>
+      <p class="lede">Every experiment costs time and material. AI suggestions help you reach the best result in as few experiments as possible.</p>
+      <p>"Best" means the highest value of something you want more of, like strength, yield or gloss. Or the lowest value of something you want less of, like cost, defects or drying time. In math terms, the goal is to find the <b>maximum</b> or <b>minimum</b> of a function.</p>
+      <p>The catch: you can't see that function. You only learn it one experiment at a time.</p>
+      <div class="fig">
+        <div class="ctrl"><div class="seg" id="g1mode"><button data-v="max" aria-pressed="true">Find the maximum</button><button data-v="min" aria-pressed="false">Find the minimum</button></div></div>
+        <svg id="g1" role="img" aria-label="A curve with its highest or lowest point marked"></svg>
+      </div>
+    </section>
+
+    <section id="scenario" data-nav>
+      <p class="kicker">Step 1</p>
+      <h2>One input, one output</h2>
+      <p>To keep it visual, take a single input: the amount of an additive, from 0 to 10%. And a single output: a quality score we want to maximize.</p>
+      <p>We ran 4 experiments. That's all we know. The real curve is somewhere, hidden. Can we draw a curve through the points?</p>
+      <div class="fig">
+        <div class="ctrl"><button class="primary" id="g2draw">Draw a curve</button><span class="status" id="g2msg"></span></div>
+        <svg id="g2" role="img" aria-label="Four measured points on a score vs additive chart"></svg>
+        <div class="legend"><span class="dot" style="--c:var(--pt)">measured experiment</span><span style="--c:var(--accent-ink)">a possible curve</span></div>
+      </div>
+      <p>Press it a few times. Every curve passes near all 4 points, and they still disagree a lot, especially far from the data. With 4 points there is no single answer.</p>
+    </section>
+
+    <section id="curves" data-nav>
+      <p class="kicker">Step 2</p>
+      <h2>Many curves fit, but some are more likely</h2>
+      <p>The model doesn't pick one curve. It considers all of them and weighs how likely each one is. Curves that stay close to the data and change smoothly are <b>more likely</b>. Curves that swing far away are <b>less likely</b>, but not impossible.</p>
+      <p>Average all of them, weighted by how likely they are, and you get the <b>most probable curve</b>, called the <b>mean</b> (bold line). The shaded band shows where 95% of the plausible curves pass. A wide band means the model is unsure there. A narrow band means it's confident.</p>
+      <div class="fig">
+        <div class="ctrl">
+          <label class="tg">Show curves: <input type="range" id="g3far" min="0.3" max="3" step="0.1" value="3"> <b id="g3farV"></b></label>
+          <button id="g3new">Draw new curves</button>
+          <label class="tg"><input type="checkbox" id="g3mean" checked> mean</label>
+          <label class="tg"><input type="checkbox" id="g3band" checked> uncertainty band</label>
+        </div>
+        <svg id="g3" role="img" aria-label="Many possible curves through the data, the mean and the uncertainty band"></svg>
+        <div class="legend"><span style="--c:var(--accent)">mean (most probable curve)</span><span class="fill" style="--c:var(--band)">95% band</span><span style="--c:var(--accent-ink)">possible curves (darker = more likely)</span></div>
+      </div>
+      <p>Notice the band is narrow near the measured points and wide in the gaps and at the edges. That's where the model knows least.</p>
+    </section>
+
+    <section id="next" data-nav>
+      <p class="kicker">Step 3</p>
+      <h2>Choosing the next experiments</h2>
+      <p>The key question: which 4 experiments should we run next? It depends on what "best next experiment" means. The rule that answers it is called an <b>acquisition function</b>: it gives every possible experiment a score, and the highest scores win. Here are three common answers.</p>
+      <div class="cards">
+        <div class="card"><b style="color:var(--explore)">Exploration</b><p>Learn the most. Test where we're least sure.</p></div>
+        <div class="card"><b style="color:var(--exploit)">Exploitation</b><p>Find a better result. Balance a good prediction with the chance of a surprise.</p></div>
+        <div class="card"><b style="color:var(--greedy)">Greedy exploitation</b><p>Bet on the best prediction. Ignore uncertainty.</p></div>
+      </div>
+      <div class="fig">
+        <div class="ctrl">
+          <div class="seg" id="g4strat"><button data-v="explore" aria-pressed="true" style="--c:var(--explore)">Exploration</button><button data-v="exploit" aria-pressed="false" style="--c:var(--exploit)">Exploitation</button><button data-v="greedy" aria-pressed="false" style="--c:var(--greedy)">Greedy exploitation</button></div>
+          <button id="g4regen">Regenerate</button><span class="status" id="g4status"></span>
+        </div>
+        <svg id="g4" role="img" aria-label="The model with the next 4 suggested experiments and the score each strategy gives every point"></svg>
+        <p id="g4desc" style="margin-top:12px"></p>
+        <table class="picks" id="g4tbl"></table>
+      </div>
+      <p class="note">Does Regenerate change the suggestions? Exploitation is calculated from random draws, so it can shift a little. Exploration and greedy are fixed rules and always return the same points. Little or no change is a good sign: the suggestion is solid, not luck.</p>
+    </section>
+
+    <section id="run" data-nav>
+      <p class="kicker">Step 4</p>
+      <h2>Running the experiments</h2>
+      <p>Now we run the 4 suggested experiments in the lab and measure their real values. Each measurement becomes a new <b>anchor</b>: every plausible curve must pass near it. The band pinches in, and the model's picture gets sharper. Then the cycle repeats: update the model, suggest, measure.</p>
+      <div class="fig">
+        <div class="ctrl">
+          <div class="seg" id="g5strat"><button data-v="explore" aria-pressed="false" style="--c:var(--explore)">Exploration</button><button data-v="exploit" aria-pressed="true" style="--c:var(--exploit)">Exploitation</button><button data-v="greedy" aria-pressed="false" style="--c:var(--greedy)">Greedy</button></div>
+          <button class="primary" id="g5go">Run the 4 experiments</button>
+          <button id="g5reset">Reset</button>
+          <label class="tg"><input type="checkbox" id="g5true"> reveal the real curve</label>
+        </div>
+        <svg id="g5" role="img" aria-label="Model before and after new measurements"></svg>
+        <div class="legend"><span class="dot" style="--c:var(--pt)">measured</span><span class="dot" style="--c:var(--accent)">just measured</span><span style="--c:var(--ghost)">band before</span><span style="--c:var(--true)">real curve</span></div>
+        <div class="stats"><span>Experiments <b id="g5n"></b></span><span>Average uncertainty <b>±<span id="g5sd"></span></b></span><span>Best measured <b id="g5best"></b></span></div>
+        <p class="status" id="g5hist" style="margin-top:8px"></p>
+      </div>
+    </section>
+
+    <section id="bad-start" data-nav>
+      <p class="kicker">Step 5</p>
+      <h2>What if the starting data isn't ideal?</h2>
+      <p>So far we started from 4 points spread across the range. Real projects rarely start that cleanly. Two common cases:</p>
+
+      <h3 id="no-data" data-nav>Starting with no data</h3>
+      <p>With no data, the model knows nothing: a flat guess with the same uncertainty everywhere. Every strategy gives every point the same score, so the first batch is spread evenly across the range. After that first round, the selected strategy takes over.</p>
+      <div class="fig">
+        <div class="ctrl">
+          <div class="seg" id="g6strat"><button data-v="explore" aria-pressed="false" style="--c:var(--explore)">Exploration</button><button data-v="exploit" aria-pressed="true" style="--c:var(--exploit)">Exploitation</button><button data-v="greedy" aria-pressed="false" style="--c:var(--greedy)">Greedy</button></div>
+          <button class="primary" id="g6go">Run the 4 experiments</button>
+          <button id="g6reset">Reset</button>
+          <label class="tg"><input type="checkbox" id="g6true"> reveal the real curve</label>
+        </div>
+        <svg id="g6" role="img" aria-label="Model starting from no data"></svg>
+        <p class="status" id="g6msg" style="margin-top:8px"></p>
+      </div>
+
+      <h3 id="clustered" data-nav>Starting data clustered around a local peak</h3>
+      <p>Here all 8 starting experiments sit around a small hump near 2%, where the team has always worked. The real best is somewhere else. Run a few rounds and compare the three strategies side by side.</p>
+      <div class="fig">
+        <div class="ctrl">
+          <button class="primary" id="g7go">Run a round (4 experiments each)</button>
+          <button id="g7reset">Reset</button>
+          <label class="tg"><input type="checkbox" id="g7true"> reveal the real curve</label>
+          <span class="stats" style="margin:0">Rounds <b id="g7n"></b></span>
+        </div>
+        <div class="trio">
+          <div><h4 style="--c:var(--greedy)">Greedy exploitation</h4><div class="fig"><svg id="g7greedy" role="img" aria-label="Greedy strategy"></svg></div><div class="stats">Best measured <b id="g7greedyb"></b></div></div>
+          <div><h4 style="--c:var(--explore)">Exploration</h4><div class="fig"><svg id="g7explore" role="img" aria-label="Exploration strategy"></svg></div><div class="stats">Best measured <b id="g7exploreb"></b></div></div>
+          <div><h4 style="--c:var(--exploit)">Exploitation</h4><div class="fig"><svg id="g7exploit" role="img" aria-label="Exploitation strategy"></svg></div><div class="stats">Best measured <b id="g7exploitb"></b></div></div>
+        </div>
+      </div>
+      <div class="cards">
+        <div class="card"><b style="color:var(--greedy)">Greedy</b><p>Keeps re-testing the hump it already knows. It never finds out there's something better.</p></div>
+        <div class="card"><b style="color:var(--explore)">Exploration</b><p>Maps the whole range evenly. It learns a lot, but it doesn't focus on the best region.</p></div>
+        <div class="card"><b style="color:var(--exploit)">Exploitation</b><p>Checks the unknown regions because they might hold something better, then focuses where it finds it.</p></div>
+      </div>
+    </section>
+
+    <section id="playground" data-nav>
+      <p class="kicker">Try it yourself</p>
+      <h2>Playground</h2>
+      <p>All the controls in one place: mix strategies within one batch, compare more acquisition functions, or click anywhere on the chart to run your own experiment. <a href="playground.html" target="_blank" rel="noopener">Open full screen</a>.</p>
+      <iframe class="play" src="playground.html" title="Acquisition function playground" loading="lazy"></iframe>
+    </section>
+
+    <footer>Simplified for illustration: one input, fixed model settings, simulated measurements. On the platform the same ideas work across many inputs and outputs at once. <a href="https://materials.zone">materials.zone</a></footer>
+  </main>
+</div>
+<script src="gp.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
