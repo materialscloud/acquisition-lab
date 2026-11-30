@@ -163,7 +163,7 @@ const r0 = rng(7), START_DATA = START.map(x => measure(x, r0));
   const DESC = {
     explore: "<b>Go where we know least.</b> Picks the points where the band is widest. Each pick is then treated as known, so the next one goes somewhere else. Great for mapping the space; it ignores how good the results might be.",
     exploit: "<b>Go where a better result is most likely.</b> Weighs two things: how good the prediction is, and how unsure it is. A high prediction scores well, and so does a so-so prediction with a wide band, because the real value could turn out much higher. This is the balanced choice.",
-    greedy: "<b>Go to the highest predicted point.</b> Uncertainty is ignored. Simple, but it never looks anywhere new, so it can get stuck. With a batch of 4 it proposes the same spot 4 times."
+    greedy: "<b>Go to the highest predicted point.</b> Uncertainty is ignored. Simple, but it never looks anywhere new, so it can get stuck. With a batch of 3 it proposes the same spot 3 times."
   };
   const render = () => {
     const sc = SCORE[strat];
@@ -175,7 +175,7 @@ const r0 = rng(7), START_DATA = START.map(x => measure(x, r0));
   };
   const run = (regen) => { const prev = last[strat]; picks = suggest(START_DATA, strat); last[strat] = picks;
     if (regen && prev) { const key = p => p.x.toFixed(2), a = prev.map(key), moved = picks.filter(p => !a.includes(key(p))).length;
-      $("g4status").textContent = moved ? `${moved} of 4 points moved slightly.` : "Same 4 points as before.";
+      $("g4status").textContent = moved ? `${moved} of 3 points moved slightly.` : "Same 3 points as before.";
     } else $("g4status").textContent = "";
     render(); };
   RENDERS.push(() => render());
@@ -234,7 +234,7 @@ const r0 = rng(7), START_DATA = START.map(x => measure(x, r0));
     st = Object.fromEntries(S.map((s, i) => [s, {data: base.slice(), r: rng(3 + i)}])); rounds = 0; render(); };
   const render = () => { const s = getStrat(), d = st[s].data, f = fit(d);
     draw($("g7"), {h: 520, f, data: d, picks: suggest(d, s), truth: $("g7true").checked, yTitle: "Quality score", topTitle: "TOP: what the model predicts",
-      fresh: rounds ? d.slice(-4) : [], score: acq(f, d, s)});
+      fresh: rounds ? d.slice(-3) : [], score: acq(f, d, s)});
     S.forEach(k => $("g7" + k + "b").textContent = bestOf(st[k].data).toFixed(1));
     document.querySelectorAll(".score7 tr[data-s]").forEach(tr => tr.classList.toggle("on", tr.dataset.s === s));
     $("g7desc").innerHTML = DESC7[s]; $("g7n").textContent = rounds; };

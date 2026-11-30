@@ -60,7 +60,7 @@ const argmax = (xs, fn) => { let bx = xs[0], bv = -Infinity; for (const x of xs)
 //           predicted value so the next pick goes elsewhere.
 //  greedy:  highest predicted value, uncertainty ignored. Every slot lands on the same spot.
 //  no data at all -> every strategy spreads the batch evenly (Sobol).
-function suggest(data, strat, q = 4, r = Math.random, sobolStart = 1) {
+function suggest(data, strat, q = 3, r = Math.random, sobolStart = 1) {
   if (!data.length) return Array.from({length: q}, (_, i) => ({x: vdc(sobolStart + i), cat: "sobol"}));
   const f0 = fit(data);
   if (strat === "greedy") { const x = argmax(GRID, x => f0.at(x).mu); return Array.from({length: q}, () => ({x, cat: strat})); }

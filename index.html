@@ -87,7 +87,7 @@
       <div class="txt">
         <p class="kicker">Step 4 of 8</p>
         <h2>Choosing the next experiments</h2>
-        <p>Which 4 experiments should we run next? The rule that decides is called an <b>acquisition function</b>: it scores every possible experiment (bottom chart), and the highest scores win. It depends on what "best next experiment" means:</p>
+        <p>Which 3 experiments should we run next? The rule that decides is called an <b>acquisition function</b>: it scores every possible experiment (bottom chart), and the highest scores win. It depends on what "best next experiment" means:</p>
         <p id="g4desc"></p>
         <p class="note"><b>Regenerate</b>: exploitation uses random draws, so its picks can shift a little; the other two are fixed rules. Little or no change means the suggestion is solid, not luck.</p>
       </div>
@@ -96,7 +96,7 @@
           <div class="seg" id="g4strat"><button data-v="explore" aria-pressed="true" style="--c:var(--explore)">Exploration</button><button data-v="exploit" aria-pressed="false" style="--c:var(--exploit)">Exploitation</button><button data-v="greedy" aria-pressed="false" style="--c:var(--greedy)">Greedy exploitation</button></div>
           <button id="g4regen">Regenerate</button><span class="status" id="g4status"></span>
         </div>
-        <svg id="g4" data-reserve="445" role="img" aria-label="The model with the next 4 suggested experiments and the score each strategy gives every point"></svg>
+        <svg id="g4" data-reserve="445" role="img" aria-label="The model with the next 3 suggested experiments and the score each strategy gives every point"></svg>
         <div class="how"><b>How the score is calculated</b> <span class="hint">(hover, tap or drag on the chart)</span><ol id="g4how"></ol></div>
       </div>
     </section>
@@ -105,7 +105,7 @@
       <div class="txt">
         <p class="kicker">Step 5 of 8</p>
         <h2>Running the experiments</h2>
-        <p>Now we run the 4 suggested experiments in the lab and measure their real values.</p>
+        <p>Now we run the 3 suggested experiments in the lab and measure their real values.</p>
         <p>Each measurement becomes a new <b>anchor</b>: every plausible curve must pass near it. The band pinches in, and the model's picture gets sharper.</p>
         <p>Then the cycle repeats: update the model, suggest, measure.</p>
         <div class="stats"><span>Experiments <b id="g5n"></b></span><span>Average uncertainty <b>±<span id="g5sd"></span></b></span><span>Best measured <b id="g5best"></b></span></div>
@@ -114,7 +114,7 @@
       <div class="fig">
         <div class="ctrl">
           <div class="seg" id="g5strat"><button data-v="explore" aria-pressed="false" style="--c:var(--explore)">Exploration</button><button data-v="exploit" aria-pressed="true" style="--c:var(--exploit)">Exploitation</button><button data-v="greedy" aria-pressed="false" style="--c:var(--greedy)">Greedy</button></div>
-          <button class="primary" id="g5go">Run the 4 experiments</button>
+          <button class="primary" id="g5go">Run the 3 experiments</button>
           <button id="g5reset">Reset</button>
           <label class="tg"><input type="checkbox" id="g5true"> reveal the real curve</label>
         </div>
@@ -135,7 +135,7 @@
       <div class="fig">
         <div class="ctrl">
           <div class="seg" id="g6strat"><button data-v="explore" aria-pressed="false" style="--c:var(--explore)">Exploration</button><button data-v="exploit" aria-pressed="true" style="--c:var(--exploit)">Exploitation</button><button data-v="greedy" aria-pressed="false" style="--c:var(--greedy)">Greedy</button></div>
-          <button class="primary" id="g6go">Run the 4 experiments</button>
+          <button class="primary" id="g6go">Run the 3 experiments</button>
           <button id="g6reset">Reset</button>
           <label class="tg"><input type="checkbox" id="g6true"> reveal the real curve</label>
         </div>
@@ -148,7 +148,7 @@
         <p class="kicker">Step 7 of 8 · Imperfect starting data</p>
         <h2>Starting data clustered around a local peak</h2>
         <p>All 8 starting experiments sit around a small hump near 2%, where the team has always worked. The real best is somewhere else.</p>
-        <p>Each round runs 4 experiments for every strategy. Switch between them to compare, then reveal the real curve.</p>
+        <p>Each round runs 3 experiments for every strategy. Switch between them to compare, then reveal the real curve.</p>
         <table class="picks score7">
           <tr><th>Best measured</th><th>after <b id="g7n"></b> rounds</th></tr>
           <tr data-s="greedy"><td style="color:var(--greedy);font-weight:700">Greedy exploitation</td><td id="g7greedyb"></td></tr>
@@ -162,7 +162,7 @@
           <div class="seg" id="g7strat"><button data-v="greedy" aria-pressed="true" style="--c:var(--greedy)">Greedy exploitation</button><button data-v="explore" aria-pressed="false" style="--c:var(--explore)">Exploration</button><button data-v="exploit" aria-pressed="false" style="--c:var(--exploit)">Exploitation</button></div>
         </div>
         <div class="ctrl">
-          <button class="primary" id="g7go">Run a round (4 experiments each)</button>
+          <button class="primary" id="g7go">Run a round (3 experiments each)</button>
           <button id="g7reset">Reset</button>
           <label class="tg"><input type="checkbox" id="g7true"> reveal the real curve</label>
         </div>
@@ -179,7 +179,7 @@
           <div class="seg" id="g8start"><button data-v="spread" aria-pressed="true">4 spread points</button><button data-v="empty" aria-pressed="false">No data</button><button data-v="cluster" aria-pressed="false">Local peak</button></div></div>
         <div class="pg-group"><span class="pg-l">Next batch</span>
           <div class="mix">
-            <label>Size <input type="number" id="g8q" min="1" max="8" value="4"></label>
+            <label>Size <input type="number" id="g8q" min="1" max="8" value="3"></label>
             <label style="color:var(--explore)">Explore <input type="number" id="g8exp" min="0" max="8" value="1"></label>
             <label style="color:var(--greedy)">Greedy <input type="number" id="g8gr" min="0" max="8" value="0"></label>
             <span style="color:var(--exploit)">Exploit <b id="g8log"></b></span>
