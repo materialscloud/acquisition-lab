@@ -11,10 +11,11 @@ html { scroll-behavior: smooth; scroll-padding-top: 52px; }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 var(--font); }
 a { color: var(--accent-ink); }
 
-/* Matches the platform's narrow top bar: 52px, primary cyan, white logo */
+/* Matches the app top bar (MZW-3384): 52px, primary cyan, white wordmark in a 230px slot, logo mark only at <=1200px */
 .top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 12px;
   height: 52px; padding: 0 16px; background: #01BDD6; color: #e0f7fa; }
-.top img { height: 22px; display: block; }
+.top img { width: 230px; height: 52px; object-fit: contain; object-position: left center; display: block; }
+@media (max-width: 1200px) { .top img { width: 45px; } }
 .top .title { font-weight: 700; color: #fff; font-size: .95rem; }
 
 .layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); max-width: 1440px; margin: 0 auto; }
@@ -90,7 +91,6 @@ footer { color: var(--muted); font-size: .85rem; padding: 0 0 40px; }
   nav.side a { white-space: nowrap; padding: 6px 10px; }
   nav.side a.sub { padding-left: 10px; }
   main { padding: 20px 16px 60px; }
-  .top img { height: 16px; }
   .top .title { font-size: .85rem; }
   .trio { grid-template-columns: minmax(0, 1fr); }
   html { scroll-padding-top: 110px; }
