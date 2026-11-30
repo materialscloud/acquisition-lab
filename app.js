@@ -10,7 +10,9 @@ const pct = x => (x * 10).toFixed(1) + "%";
 // ---------- plotting ----------
 // draw(svg, o): o.f = fitted model, o.data = measured points, plus optional layers.
 function draw(svg, o) {
-  const W = 700, H = o.h || 340;
+  const W = 700, res = +svg.dataset.reserve || 0;
+  const cap = res && innerWidth > 1000 ? (innerHeight - res) * W / (svg.clientWidth || W) : Infinity; // fit one screen
+  const H = Math.round(Math.max((o.h || 340) * 0.55, Math.min(o.h || 340, cap)));
   const k = Math.max(1, 640 / (svg.clientWidth || W)), T = o.topTitle ? 14 + 20 * k : 12, L = 14 + 24 * k + (o.yTitle ? 20 * k : 0), R = W - 6 - 12 * k; // keep text readable on small charts
   const B = o.score ? H - 150 : H - 34 - (o.xTitle ? 22 * k : 0), T2 = B + 34 + 14 * k, B2 = H - 26;
   const lo = o.lo ?? 55, hi = o.hi ?? 100;
@@ -82,6 +84,9 @@ function draw(svg, o) {
   }
 }
 
+const RENDERS = []; // redraw on resize so charts keep fitting the screen
+addEventListener("resize", () => { clearTimeout(RENDERS.t); RENDERS.t = setTimeout(() => RENDERS.forEach(f => f()), 150); });
+
 function seg(id, onPick) { // segmented control; returns getter
   const box = $(id); let val = box.querySelector("[aria-pressed=true]").dataset.v;
   box.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
@@ -106,7 +111,7 @@ const bestOf = d => d.length ? Math.max(...d.map(o => o.y)) : null;
   const render = () => { const i = mode === "max" ? ys.indexOf(Math.max(...ys)) : ys.indexOf(Math.min(...ys));
     draw($("g1"), {h: 300, truth: true, truthDash: "", truthColor: "var(--fg)", truthW: 2.5, truthOp: .55, lo: 60, hi: 95, yLabel: "result",
       star: {x: xs[i], y: ys[i], label: mode === "max" ? "the maximum" : "the minimum", below: mode === "min"}}); };
-  seg("g1mode", v => { mode = v; render(); }); render();
+  seg("g1mode", v => { mode = v; render(); }); render(); RENDERS.push(render);
 })();
 
 // ---------- 2. scenario ----------
@@ -114,6 +119,7 @@ const r0 = rng(7), START_DATA = START.map(x => measure(x, r0));
 (() => {
   const xs = GRID.filter((_, i) => i % 2 === 0); let curve = null, n = 0;
   const render = () => draw($("g2"), {h: 320, data: START_DATA, xTitle: "Additive amount (%)", yTitle: "Quality score", samples: curve ? [{xs, ys: curve, op: .9}] : []});
+  RENDERS.push(() => render());
   $("g2draw").onclick = () => { const s = sampleDevs(START_DATA, xs, 1, Math.random); curve = s.mean.map((m, i) => m + s.devs[0][i]); n++;
     $("g2draw").textContent = "Draw another curve"; $("g2msg").textContent = n === 1 ? "This curve passes near every point." : `Curve #${n}. Also passes near every point. Which one is right?`; render(); };
   render();
@@ -130,6 +136,7 @@ const r0 = rng(7), START_DATA = START.map(x => measure(x, r0));
     draw($("g3"), {h: 320, f, data: START_DATA, yLabel: "score", band: $("g3band").checked, mean: $("g3mean").checked,
       samples: curves.filter(c => c.c <= max).map(c => ({xs, ys: c.ys, op: Math.max(.12, Math.exp(-c.c * c.c / 2))}))});
     $("g3farV").textContent = max < 1 ? "showing only the most likely curves" : max < 2 ? "showing likely and less likely curves" : "showing all, including unlikely curves"; };
+  RENDERS.push(() => render());
   $("g3far").oninput = render; $("g3band").onchange = render; $("g3mean").onchange = render;
   $("g3new").onclick = () => { regen(); render(); };
   regen(); render();
@@ -165,14 +172,13 @@ const r0 = rng(7), START_DATA = START.map(x => measure(x, r0));
       probe: {x: px, mode: strat, bar}, score: {vals: GRID.map(sc.fn), label: sc.label, color: COL[strat]}});
     $("g4how").innerHTML = HOW[strat](px, f.at(px));
     $("g4desc").innerHTML = DESC[strat];
-    $("g4tbl").innerHTML = "<tr><th>#</th><th>additive</th><th>predicted score</th></tr>" + picks.map((p, i) => { const q = f.at(p.x);
-      return `<tr><td style="color:${COL[p.cat]};font-weight:700">#${i + 1}</td><td>${pct(p.x)}</td><td>${q.mu.toFixed(1)} ± ${(2 * q.sd).toFixed(1)}</td></tr>`; }).join("");
   };
   const run = (regen) => { const prev = last[strat]; picks = suggest(START_DATA, strat); last[strat] = picks;
     if (regen && prev) { const key = p => p.x.toFixed(2), a = prev.map(key), moved = picks.filter(p => !a.includes(key(p))).length;
       $("g4status").textContent = moved ? `${moved} of 4 points moved slightly.` : "Same 4 points as before.";
     } else $("g4status").textContent = "";
     render(); };
+  RENDERS.push(() => render());
   seg("g4strat", v => { strat = v; probe = null; run(false); });
   const svg4 = $("g4"), toX = e => { const r = svg4.getBoundingClientRect(), g = svg4._geo; return Math.min(1, Math.max(0, ((e.clientX - r.left) / r.width * g.W - g.L) / (g.R - g.L))); };
   svg4.addEventListener("pointermove", e => { if (e.pointerType === "mouse" || e.buttons) { probe = toX(e); render(); } });
@@ -190,6 +196,7 @@ const r0 = rng(7), START_DATA = START.map(x => measure(x, r0));
   const render = () => { const f = fit(data);
     draw($("g5"), {h: 520, f, data, ghost, fresh, picks, truth: $("g5true").checked, yTitle: "Quality score", topTitle: "TOP: what the model predicts", score: acq(f, data, getStrat())});
     $("g5n").textContent = data.length; $("g5sd").textContent = (2 * avgSd(f)).toFixed(1); $("g5best").textContent = bestOf(data).toFixed(1); };
+  RENDERS.push(() => render());
   $("g5go").onclick = () => { const before = fit(data), sd0 = 2 * avgSd(before);
     fresh = picks.map(p => measure(p.x, r)); data = data.concat(fresh); ghost = before;
     $("g5hist").textContent = `Average uncertainty went from ±${sd0.toFixed(1)} to ±${(2 * avgSd(fit(data))).toFixed(1)}. The dashed lines show the old band.`;
@@ -206,8 +213,9 @@ const r0 = rng(7), START_DATA = START.map(x => measure(x, r0));
   const plan = () => { picks = suggest(data, getStrat()); render(); };
   const render = () => { const f = fit(data);
     draw($("g6"), {h: 500, f, data, picks, truth: $("g6true").checked, yTitle: "Quality score", topTitle: "TOP: what the model predicts", score: acq(f, data, getStrat())});
-    $("g6msg").textContent = !data.length ? "No data: flat guess, same uncertainty everywhere. The first 4 points are spread evenly across the range."
+    $("g6msg").textContent = !data.length ? ""
       : `${rounds} round${rounds > 1 ? "s" : ""} done. From here on, the selected strategy decides.`; };
+  RENDERS.push(() => render());
   $("g6go").onclick = () => { data = data.concat(picks.map(p => measure(p.x, r))); rounds++; plan(); };
   $("g6reset").onclick = reset; $("g6true").onchange = render;
   reset();
@@ -224,6 +232,7 @@ const r0 = rng(7), START_DATA = START.map(x => measure(x, r0));
       draw($("g7" + s), {h: 470, f: f7, data: d, picks, truth: show, yLabel: "", score: acq(f7, d, s, true), fresh: d.slice(CLUSTER.length + 4 * Math.max(rounds - 1, 0))});
       $("g7" + s + "b").textContent = bestOf(d).toFixed(1); });
     $("g7n").textContent = rounds; };
+  RENDERS.push(() => render());
   $("g7go").onclick = () => { S.forEach(s => { const o = st[s]; o.data = o.data.concat(suggest(o.data, s).map(p => measure(p.x, o.r))); }); rounds++; render(); };
   $("g7reset").onclick = reset; $("g7true").onchange = render;
   reset();
@@ -238,9 +247,3 @@ const r0 = rng(7), START_DATA = START.map(x => measure(x, r0));
   document.querySelectorAll("[data-nav]").forEach(s => io.observe(s));
 })();
 
-// ---------- playground iframe: auto height ----------
-(() => {
-  const fr = document.querySelector("iframe.play");
-  fr.addEventListener("load", () => { try { const d = fr.contentDocument;
-    new ResizeObserver(() => fr.style.height = d.documentElement.scrollHeight + "px").observe(d.body); } catch (e) {} });
-})();
