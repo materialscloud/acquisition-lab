@@ -33,7 +33,7 @@
   <main>
     <section id="goal" data-nav class="sec">
       <div class="txt">
-        <p class="kicker">Acquisition Function Lab</p>
+        <p class="kicker">Step 1 of 8</p>
         <h1>How AI suggestions choose your next experiment</h1>
         <p class="lede">Every experiment costs time and material. AI suggestions help you reach the best result in as few experiments as possible.</p>
         <p>"Best" means the highest value of something you want more of, like strength, yield or gloss. Or the lowest value of something you want less of, like cost, defects or drying time. In math terms, the goal is to find the <b>maximum</b> or <b>minimum</b> of a function.</p>
@@ -47,7 +47,7 @@
 
     <section id="scenario" data-nav class="sec">
       <div class="txt">
-        <p class="kicker">Step 1</p>
+        <p class="kicker">Step 2 of 8</p>
         <h2>One input, one output</h2>
         <p>To keep it visual, take a single input: the amount of an additive, from 0 to 10%. And a single output: a quality score we want to maximize.</p>
         <p>We ran 4 experiments. That's all we know. The real curve is somewhere, hidden. Can we draw a curve through the points?</p>
@@ -62,7 +62,7 @@
 
     <section id="curves" data-nav class="sec">
       <div class="txt">
-        <p class="kicker">Step 2</p>
+        <p class="kicker">Step 3 of 8</p>
         <h2>Many curves fit, but some are more likely</h2>
         <p>The model doesn't pick one curve. It weighs all of them. Curves that stay close to the data and change smoothly are <b>more likely</b>. Curves that swing far away are <b>less likely</b>, but not impossible.</p>
         <p>Average them all, weighted by likelihood, and you get the <b>most probable curve</b>, called the <b>mean</b> (bold line). The shaded band shows where 95% of the plausible curves pass.</p>
@@ -85,7 +85,7 @@
 
     <section id="next" data-nav class="sec">
       <div class="txt">
-        <p class="kicker">Step 3</p>
+        <p class="kicker">Step 4 of 8</p>
         <h2>Choosing the next experiments</h2>
         <p>Which 4 experiments should we run next? The rule that decides is called an <b>acquisition function</b>: it scores every possible experiment (bottom chart), and the highest scores win. It depends on what "best next experiment" means:</p>
         <p id="g4desc"></p>
@@ -103,7 +103,7 @@
 
     <section id="run" data-nav class="sec">
       <div class="txt">
-        <p class="kicker">Step 4</p>
+        <p class="kicker">Step 5 of 8</p>
         <h2>Running the experiments</h2>
         <p>Now we run the 4 suggested experiments in the lab and measure their real values.</p>
         <p>Each measurement becomes a new <b>anchor</b>: every plausible curve must pass near it. The band pinches in, and the model's picture gets sharper.</p>
@@ -125,7 +125,7 @@
 
     <section id="no-data" data-nav class="sec">
       <div class="txt">
-        <p class="kicker">Step 5 · Imperfect starting data</p>
+        <p class="kicker">Step 6 of 8 · Imperfect starting data</p>
         <h2>Starting with no data</h2>
         <p>Real projects rarely start with nicely spread data. Sometimes there is none at all.</p>
         <p>With no data, the model knows nothing: a flat guess with the same uncertainty everywhere. Every strategy gives every point the same score, so the first batch is spread evenly across the range.</p>
@@ -145,7 +145,7 @@
 
     <section id="clustered" data-nav class="sec">
       <div class="txt">
-        <p class="kicker">Step 5 · Imperfect starting data</p>
+        <p class="kicker">Step 7 of 8 · Imperfect starting data</p>
         <h2>Starting data clustered around a local peak</h2>
         <p>All 8 starting experiments sit around a small hump near 2%, where the team has always worked. The real best is somewhere else.</p>
         <p>Each round runs 4 experiments for every strategy. Switch between them to compare, then reveal the real curve.</p>
@@ -172,7 +172,7 @@
 
     <section id="playground" data-nav class="sec">
       <div class="txt compact">
-        <p class="kicker">Try it yourself</p>
+        <p class="kicker">Step 8 of 8 · Try it yourself</p>
         <h2>Playground</h2>
         <p>Mix strategies in one batch, run rounds, or <b>click the chart</b> to run your own experiment anywhere.</p>
         <div class="pg-group"><span class="pg-l">Start from</span>
