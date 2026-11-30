@@ -11,8 +11,8 @@ const pct = x => (x * 10).toFixed(1) + "%";
 // draw(svg, o): o.f = fitted model, o.data = measured points, plus optional layers.
 function draw(svg, o) {
   const W = 700, H = o.h || 340, T = 12;
-  const k = Math.max(1, 640 / (svg.clientWidth || W)), L = 14 + 24 * k, R = W - 6 - 12 * k; // keep text readable on small charts
-  const B = o.score ? H - 150 : H - 34, T2 = B + 34, B2 = H - 26;
+  const k = Math.max(1, 640 / (svg.clientWidth || W)), L = 14 + 24 * k + (o.yTitle ? 20 * k : 0), R = W - 6 - 12 * k; // keep text readable on small charts
+  const B = o.score ? H - 150 : H - 34 - (o.xTitle ? 22 * k : 0), T2 = B + 34, B2 = H - 26;
   const lo = o.lo ?? 55, hi = o.hi ?? 100;
   const sx = x => L + x * (R - L), sy = y => B - (y - lo) / (hi - lo) * (B - T);
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.textContent = "";
@@ -23,6 +23,9 @@ function draw(svg, o) {
   for (let v = 60; v <= hi; v += 10) { el("line", {x1: L, x2: R, y1: sy(v), y2: sy(v), stroke: "var(--grid)"});
     el("text", {x: L - 8, y: sy(v) + 4, "text-anchor": "end", fill: "var(--muted)"}).textContent = v; }
   el("text", {x: L, y: T + 2, fill: "var(--muted)", dy: "-2"}).textContent = o.yLabel ?? "";
+  const ttl = {fill: "var(--fg)", "font-family": "var(--font)", "font-weight": 700, "font-size": 13 * k, "text-anchor": "middle"};
+  if (o.xTitle) el("text", {...ttl, x: (L + R) / 2, y: B + 30 * k}).textContent = o.xTitle;
+  if (o.yTitle) el("text", {...ttl, x: 0, y: 0, transform: `translate(${14 * k},${(T + B) / 2}) rotate(-90)`}).textContent = o.yTitle;
   const axisY = o.score ? B2 : B;
   for (let i = 0; i <= 10; i += 2) el("text", {x: sx(i / 10), y: axisY + 6 + 12 * k, "text-anchor": "middle", fill: "var(--muted)"}).textContent = i + "%";
   el("rect", {x: L, y: T, width: R - L, height: B - T}, el("clipPath", {id: cid}));
@@ -82,7 +85,7 @@ const bestOf = d => d.length ? Math.max(...d.map(o => o.y)) : null;
 const r0 = rng(7), START_DATA = START.map(x => measure(x, r0));
 (() => {
   const xs = GRID.filter((_, i) => i % 2 === 0); let curve = null, n = 0;
-  const render = () => draw($("g2"), {h: 300, data: START_DATA, yLabel: "score", samples: curve ? [{xs, ys: curve, op: .9}] : []});
+  const render = () => draw($("g2"), {h: 320, data: START_DATA, xTitle: "Additive amount (%)", yTitle: "Quality score", samples: curve ? [{xs, ys: curve, op: .9}] : []});
   $("g2draw").onclick = () => { const s = sampleDevs(START_DATA, xs, 1, Math.random); curve = s.mean.map((m, i) => m + s.devs[0][i]); n++;
     $("g2draw").textContent = "Draw another curve"; $("g2msg").textContent = n === 1 ? "This curve passes near every point." : `Curve #${n}. Also passes near every point. Which one is right?`; render(); };
   render();
@@ -193,15 +196,9 @@ const r0 = rng(7), START_DATA = START.map(x => measure(x, r0));
   document.querySelectorAll("[data-nav]").forEach(s => io.observe(s));
 })();
 
-// ---------- theme toggle (light default) ----------
+// ---------- playground iframe: auto height ----------
 (() => {
-  const root = document.documentElement, b = $("theme");
-  const set = t => { root.dataset.theme = t; b.textContent = t === "dark" ? "Light mode" : "Dark mode"; try { localStorage.setItem("theme", t); } catch (e) {}
-    const fr = document.querySelector("iframe.play"); try { fr.contentDocument.documentElement.dataset.theme = t; } catch (e) {} };
-  let t = "light"; try { t = localStorage.getItem("theme") || "light"; } catch (e) {}
-  set(t); b.onclick = () => set(root.dataset.theme === "dark" ? "light" : "dark");
-  // playground iframe: same theme + auto height
   const fr = document.querySelector("iframe.play");
-  fr.addEventListener("load", () => { try { const d = fr.contentDocument; d.documentElement.dataset.theme = root.dataset.theme;
+  fr.addEventListener("load", () => { try { const d = fr.contentDocument;
     new ResizeObserver(() => fr.style.height = d.documentElement.scrollHeight + "px").observe(d.body); } catch (e) {} });
 })();

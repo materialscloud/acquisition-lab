@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Acquisition Function Playground | MaterialsZone</title>
 <link rel="icon" href="logo.svg">
-<script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") || "light"; } catch (e) { document.documentElement.dataset.theme = "light"; }</script>
 <style>body{margin:0;font:14px/1.5 "DM Sans",system-ui,sans-serif}</style>
 </head>
 <body>
@@ -20,14 +19,6 @@
   --pick: #7048e8; --true: #2b8a3e;
   --display: "DM Sans", system-ui, sans-serif; --body: "DM Sans", system-ui, sans-serif; --mono: ui-monospace, "SF Mono", Menlo, monospace;
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #0f1417; --panel: #161d21; --fg: #e8edf0; --muted: #93a1ab; --grid: #26313a;
-  --accent: #22c6de; --band: rgba(34,198,222,.18); --obs: #e8edf0; --bar: #ff8a50; --bar2: #6c7a85;
-  --pick: #a18bff; --true: #63c174; color-scheme: dark } }
-:root[data-theme="dark"] {
-  --bg: #0f1417; --panel: #161d21; --fg: #e8edf0; --muted: #93a1ab; --grid: #26313a;
-  --accent: #22c6de; --band: rgba(34,198,222,.18); --obs: #e8edf0; --bar: #ff8a50; --bar2: #6c7a85;
-  --pick: #a18bff; --true: #63c174; color-scheme: dark }
 body { background: var(--bg); color: var(--fg); font-family: var(--body); line-height: 1.5;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 40px; }
 .wrap { max-width: 1100px; margin: 0 auto; display: grid; gap: 20px; }
@@ -53,8 +44,6 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .steps { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .steps .card p { margin: 0; font-size: .88rem; }
 :root { --explore: #1c7ed6; --greedy: #e03131; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --explore: #4dabf7; --greedy: #ff6b6b; } }
-:root[data-theme="dark"] { --explore: #4dabf7; --greedy: #ff6b6b; }
 .arow { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: .88rem; font-weight: 600; }
 .arow input { width: 60px; font: .9rem var(--mono); padding: 4px 6px; border-radius: 6px; border: 1px solid var(--grid); background: var(--panel); color: var(--fg); }
 .arow b { font-family: var(--mono); width: 60px; text-align: center; }
