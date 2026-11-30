@@ -101,7 +101,7 @@ const r0 = rng(7), START_DATA = START.map(x => measure(x, r0));
   const render = () => { const max = +$("g3far").value;
     draw($("g3"), {h: 320, f, data: START_DATA, yLabel: "score", band: $("g3band").checked, mean: $("g3mean").checked,
       samples: curves.filter(c => c.c <= max).map(c => ({xs, ys: c.ys, op: Math.max(.12, Math.exp(-c.c * c.c / 2))}))});
-    $("g3farV").textContent = max < 1 ? "only the likely ones" : max < 2 ? "likely and less likely" : "including the unlikely ones"; };
+    $("g3farV").textContent = max < 1 ? "showing only the most likely curves" : max < 2 ? "showing likely and less likely curves" : "showing all, including unlikely curves"; };
   $("g3far").oninput = render; $("g3band").onchange = render; $("g3mean").onchange = render;
   $("g3new").onclick = () => { regen(); render(); };
   regen(); render();

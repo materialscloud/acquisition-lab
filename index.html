@@ -64,7 +64,7 @@
       <p>Average all of them, weighted by how likely they are, and you get the <b>most probable curve</b>, called the <b>mean</b> (bold line). The shaded band shows where 95% of the plausible curves pass. A wide band means the model is unsure there. A narrow band means it's confident.</p>
       <div class="fig">
         <div class="ctrl">
-          <label class="tg">Show curves: <input type="range" id="g3far" min="0.3" max="3" step="0.1" value="3"> <b id="g3farV"></b></label>
+          <label class="lk"><b>Likelihood scale</b><span>most likely</span><input type="range" id="g3far" min="0.3" max="3" step="0.1" value="3" aria-label="Show curves from most likely down to this likelihood"><span>unlikely</span></label><span class="tg" id="g3farV"></span>
           <button id="g3new">Draw new curves</button>
           <label class="tg"><input type="checkbox" id="g3mean" checked> mean</label>
           <label class="tg"><input type="checkbox" id="g3band" checked> uncertainty band</label>
