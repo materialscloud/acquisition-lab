@@ -10,9 +10,9 @@ const pct = x => (x * 10).toFixed(1) + "%";
 // ---------- plotting ----------
 // draw(svg, o): o.f = fitted model, o.data = measured points, plus optional layers.
 function draw(svg, o) {
-  const W = 700, H = o.h || 340, T = 12;
-  const k = Math.max(1, 640 / (svg.clientWidth || W)), L = 14 + 24 * k + (o.yTitle ? 20 * k : 0), R = W - 6 - 12 * k; // keep text readable on small charts
-  const B = o.score ? H - 150 : H - 34 - (o.xTitle ? 22 * k : 0), T2 = B + 34, B2 = H - 26;
+  const W = 700, H = o.h || 340;
+  const k = Math.max(1, 640 / (svg.clientWidth || W)), T = o.topTitle ? 14 + 20 * k : 12, L = 14 + 24 * k + (o.yTitle ? 20 * k : 0), R = W - 6 - 12 * k; // keep text readable on small charts
+  const B = o.score ? H - 150 : H - 34 - (o.xTitle ? 22 * k : 0), T2 = B + 34 + 14 * k, B2 = H - 26;
   const lo = o.lo ?? 55, hi = o.hi ?? 100;
   const sx = x => L + x * (R - L), sy = y => B - (y - lo) / (hi - lo) * (B - T);
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.textContent = "";
@@ -26,6 +26,9 @@ function draw(svg, o) {
   const ttl = {fill: "var(--fg)", "font-family": "var(--font)", "font-weight": 700, "font-size": 13 * k, "text-anchor": "middle"};
   if (o.xTitle) el("text", {...ttl, x: (L + R) / 2, y: B + 30 * k}).textContent = o.xTitle;
   if (o.yTitle) el("text", {...ttl, x: 0, y: 0, transform: `translate(${14 * k},${(T + B) / 2}) rotate(-90)`}).textContent = o.yTitle;
+  const lt = {...ttl, "text-anchor": "start"};
+  if (o.topTitle) el("text", {...lt, x: L, y: T - 10 * k}).textContent = o.topTitle;
+  svg._geo = {W, L, R};
   const axisY = o.score ? B2 : B;
   for (let i = 0; i <= 10; i += 2) el("text", {x: sx(i / 10), y: axisY + 6 + 12 * k, "text-anchor": "middle", fill: "var(--muted)"}).textContent = i + "%";
   el("rect", {x: L, y: T, width: R - L, height: B - T}, el("clipPath", {id: cid}));
@@ -46,6 +49,20 @@ function draw(svg, o) {
     if (p.x > 0.95) { lbl.setAttribute("x", sx(p.x) - 5); lbl.setAttribute("text-anchor", "end"); }
     if (post) el("circle", {cx: sx(p.x), cy: sy(o.f.at(p.x).mu), r: 5, fill: "var(--panel)", stroke: COL[p.cat], "stroke-width": 2});
   });
+  if (o.probe && post) { // inspector: the range of possible results at one x, drawn as a sideways bell
+    const pr = o.probe, p = o.f.at(pr.x), X = sx(pr.x), dir = pr.x > 0.78 ? -1 : 1, col = COL[pr.mode];
+    el("line", {x1: X, x2: X, y1: T, y2: o.score ? B2 : B, stroke: "var(--fg)", "stroke-dasharray": "3 3", "stroke-width": 1.5, opacity: .7});
+    if (pr.mode === "exploit") { el("line", {x1: L, x2: R, y1: sy(pr.bar), y2: sy(pr.bar), stroke: col, "stroke-dasharray": "8 4", "stroke-width": 1.5});
+      el("text", {x: L + 6, y: sy(pr.bar) - 6, fill: col, "font-weight": 700}).textContent = "best so far " + pr.bar.toFixed(1); }
+    const ys = Array.from({length: 61}, (_, i) => p.mu - 3 * p.sd + i * p.sd / 10), wM = 90;
+    const poly = yy => path([[X, sy(yy[0])], ...yy.map(y => [X + dir * wM * Math.exp(-(((y - p.mu) / p.sd) ** 2) / 2), sy(y)]), [X, sy(yy[yy.length - 1])]]) + "Z";
+    el("path", {d: poly(ys), fill: pr.mode === "explore" ? col : "var(--ghost)", opacity: pr.mode === "explore" ? .3 : .22, stroke: "var(--ghost)"}, plotG);
+    if (pr.mode === "exploit") { const up = ys.filter(y => y > pr.bar); if (up.length > 1) el("path", {d: poly([pr.bar, ...up]), fill: col, opacity: .6}, plotG); }
+    if (pr.mode === "explore") { const xa = X - dir * 7, y1 = sy(p.mu - 2 * p.sd), y2 = sy(p.mu + 2 * p.sd);
+      el("line", {x1: xa, x2: xa, y1, y2, stroke: col, "stroke-width": 3}, plotG);
+      [y1, y2].forEach(y => el("line", {x1: xa - 6, x2: xa + 6, y1: y, y2: y, stroke: col, "stroke-width": 3}, plotG)); }
+    el("circle", {cx: X, cy: sy(p.mu), r: 6, fill: pr.mode === "greedy" ? col : "var(--fg)", stroke: "var(--panel)", "stroke-width": 1.5});
+  }
   (o.data || []).forEach(d => { const isNew = (o.fresh || []).includes(d);
     if (isNew) el("circle", {cx: sx(d.x), cy: sy(d.y), r: 10, fill: "none", stroke: "var(--accent)", "stroke-width": 2});
     el("circle", {cx: sx(d.x), cy: sy(d.y), r: 5, fill: "var(--pt)", stroke: "var(--panel)", "stroke-width": 1.5}); });
@@ -55,10 +72,13 @@ function draw(svg, o) {
     const v = o.score.vals, mn = Math.min(...v), mx = Math.max(...v), span = (mx - mn) || 1;
     const sy2 = y => B2 - (y - mn) / span * (B2 - T2);
     el("line", {x1: L, x2: R, y1: B2, y2: B2, stroke: "var(--grid)"});
-    el("text", {x: L, y: T2 - 8, fill: "var(--muted)", "font-family": "var(--font)", "font-size": 13 * k}).textContent = o.score.label;
+    el("text", {...lt, x: L, y: T2 - 10 * k}).textContent = o.score.label;
+    if (mx > mn && k < 1.3 && o.score.label.length > 25) el("text", {x: R, y: T2 - 10 * k, "text-anchor": "end", fill: "var(--muted)", "font-family": "var(--font)", "font-size": 12 * k}).textContent = "higher = test here first";
     el("path", {d: path([[sx(0), B2], ...g.map((x, i) => [sx(x), sy2(v[i])]), [sx(1), B2]]) + "Z", fill: o.score.color, opacity: .15});
     el("path", {d: path(g.map((x, i) => [sx(x), sy2(v[i])])), fill: "none", stroke: o.score.color, "stroke-width": 2});
     (o.picks || []).slice(0, 1).forEach(p => el("circle", {cx: sx(p.x), cy: sy2(v[Math.round(p.x * (g.length - 1))]), r: 5, fill: o.score.color}));
+    if (o.probe) { const X = sx(o.probe.x), Y = sy2(v[Math.round(o.probe.x * (g.length - 1))]);
+      el("circle", {cx: X, cy: Y, r: 6, fill: "var(--panel)", stroke: "var(--fg)", "stroke-width": 2}); }
   }
 }
 
@@ -67,6 +87,14 @@ function seg(id, onPick) { // segmented control; returns getter
   box.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
     box.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); val = b.dataset.v; onPick(val); });
   return () => val;
+}
+// acquisition function curve for the bottom panel
+const ACQ_NAME = {explore: "uncertainty", exploit: "expected improvement", greedy: "predicted value"};
+function acq(f, data, strat, short) {
+  if (!data.length) return {vals: GRID.map(() => 0), color: COL.sobol, label: short ? "acquisition: flat" : "BOTTOM: acquisition function is flat (no data: every point scores the same)"};
+  const bar = Math.max(...data.map(o => f.at(o.x).mu));
+  const fn = strat === "explore" ? x => f.at(x).sd : strat === "greedy" ? x => f.at(x).mu : x => { const p = f.at(x); return ei(p.mu, p.sd, bar); };
+  return {vals: GRID.map(fn), color: COL[strat], label: short ? "acquisition function" : "BOTTOM: acquisition function = " + ACQ_NAME[strat]};
 }
 const avgSd = f => GRID.reduce((s, x) => s + f.at(x).sd, 0) / GRID.length;
 const bestOf = d => d.length ? Math.max(...d.map(o => o.y)) : null;
@@ -109,14 +137,21 @@ const r0 = rng(7), START_DATA = START.map(x => measure(x, r0));
 
 // ---------- 4. next best ----------
 (() => {
-  const f = fit(START_DATA); let strat = "explore", picks = [], last = {};
+  const f = fit(START_DATA); let strat = "explore", picks = [], last = {}, probe = null;
+  const bar = Math.max(...START_DATA.map(o => f.at(o.x).mu)); // best the model believes it has measured
   const SCORE = {
-    explore: {label: "Score = uncertainty (width of the band)", fn: x => f.at(x).sd},
-    exploit: {label: "Score = expected improvement over the best so far", fn: (() => { const bar = Math.max(...START_DATA.map(o => f.at(o.x).mu));
-      return x => { const p = f.at(x), z = (p.mu - bar) / p.sd, ph = Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI);
-        const t = 1 / (1 + 0.2316419 * Math.abs(z)), d = ph * t * (0.31938153 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429)))), P = z >= 0 ? 1 - d : d;
-        return p.sd * (z * P + ph); }; })()},
-    greedy: {label: "Score = predicted value", fn: x => f.at(x).mu}
+    explore: {label: "BOTTOM: acquisition function = uncertainty", fn: x => f.at(x).sd},
+    exploit: {label: "BOTTOM: acquisition function = expected improvement", fn: x => { const p = f.at(x); return ei(p.mu, p.sd, bar); }},
+    greedy: {label: "BOTTOM: acquisition function = predicted value", fn: x => f.at(x).mu}
+  };
+  const HOW = { // step-by-step readout for the inspected point
+    explore: (x, p) => `<li>At <b>${pct(x)}</b> the model predicts <b>${p.mu.toFixed(1)} ± ${(2 * p.sd).toFixed(1)}</b>. The bell shows the range of results it thinks are possible here.</li>
+      <li>Exploration only looks at how wide that range is (the bar next to the bell).</li><li>Wider range = higher score. Score here: <b>±${(2 * p.sd).toFixed(1)}</b>.</li>`,
+    exploit: (x, p) => { const P = Phi((p.mu - bar) / p.sd), e = ei(p.mu, p.sd, bar);
+      return `<li>At <b>${pct(x)}</b> the model predicts <b>${p.mu.toFixed(1)} ± ${(2 * p.sd).toFixed(1)}</b>. The bell shows the range of possible results.</li>
+      <li>The dashed line is the best result so far (${bar.toFixed(1)}). The <b style="color:var(--exploit)">shaded part of the bell</b> is where this experiment would beat it: <b>${(100 * P).toFixed(0)}% chance</b>.</li>
+      <li>Average the gain over the best, counting "doesn't beat it" as zero: <b>+${e.toFixed(2)}</b>. That is the score. A big bell above the line wins, whether it got there by a high prediction or by wide uncertainty.</li>`; },
+    greedy: (x, p) => `<li>At <b>${pct(x)}</b> the model predicts <b>${p.mu.toFixed(1)}</b>.</li><li>Greedy uses that number as the score. The ± ${(2 * p.sd).toFixed(1)} range is ignored, so a point it knows little about never gets a chance.</li>`
   };
   const DESC = {
     explore: "<b>Go where we know least.</b> Picks the points where the band is widest. Each pick is then treated as known, so the next one goes somewhere else. Great for mapping the space; it ignores how good the results might be.",
@@ -125,7 +160,10 @@ const r0 = rng(7), START_DATA = START.map(x => measure(x, r0));
   };
   const render = () => {
     const sc = SCORE[strat];
-    draw($("g4"), {h: 470, f, data: START_DATA, picks, yLabel: "score", score: {vals: GRID.map(sc.fn), label: sc.label, color: COL[strat]}});
+    const px = probe ?? picks[0].x;
+    draw($("g4"), {h: 540, f, data: START_DATA, picks, yTitle: "Quality score", topTitle: "TOP: what the model predicts",
+      probe: {x: px, mode: strat, bar}, score: {vals: GRID.map(sc.fn), label: sc.label, color: COL[strat]}});
+    $("g4how").innerHTML = HOW[strat](px, f.at(px));
     $("g4desc").innerHTML = DESC[strat];
     $("g4tbl").innerHTML = "<tr><th>#</th><th>additive</th><th>predicted score</th></tr>" + picks.map((p, i) => { const q = f.at(p.x);
       return `<tr><td style="color:${COL[p.cat]};font-weight:700">#${i + 1}</td><td>${pct(p.x)}</td><td>${q.mu.toFixed(1)} ± ${(2 * q.sd).toFixed(1)}</td></tr>`; }).join("");
@@ -135,7 +173,10 @@ const r0 = rng(7), START_DATA = START.map(x => measure(x, r0));
       $("g4status").textContent = moved ? `${moved} of 4 points moved slightly.` : "Same 4 points as before.";
     } else $("g4status").textContent = "";
     render(); };
-  seg("g4strat", v => { strat = v; run(false); });
+  seg("g4strat", v => { strat = v; probe = null; run(false); });
+  const svg4 = $("g4"), toX = e => { const r = svg4.getBoundingClientRect(), g = svg4._geo; return Math.min(1, Math.max(0, ((e.clientX - r.left) / r.width * g.W - g.L) / (g.R - g.L))); };
+  svg4.addEventListener("pointermove", e => { if (e.pointerType === "mouse" || e.buttons) { probe = toX(e); render(); } });
+  svg4.addEventListener("pointerdown", e => { probe = toX(e); render(); });
   $("g4regen").onclick = () => run(true);
   run(false);
 })();
@@ -147,7 +188,7 @@ const r0 = rng(7), START_DATA = START.map(x => measure(x, r0));
   const reset = () => { r = rng(21); data = START_DATA.slice(); ghost = null; fresh = []; $("g5hist").textContent = ""; plan(); };
   const plan = () => { picks = suggest(data, getStrat()); render(); };
   const render = () => { const f = fit(data);
-    draw($("g5"), {h: 340, f, data, ghost, fresh, picks, truth: $("g5true").checked, yLabel: "score"});
+    draw($("g5"), {h: 520, f, data, ghost, fresh, picks, truth: $("g5true").checked, yTitle: "Quality score", topTitle: "TOP: what the model predicts", score: acq(f, data, getStrat())});
     $("g5n").textContent = data.length; $("g5sd").textContent = (2 * avgSd(f)).toFixed(1); $("g5best").textContent = bestOf(data).toFixed(1); };
   $("g5go").onclick = () => { const before = fit(data), sd0 = 2 * avgSd(before);
     fresh = picks.map(p => measure(p.x, r)); data = data.concat(fresh); ghost = before;
@@ -164,7 +205,7 @@ const r0 = rng(7), START_DATA = START.map(x => measure(x, r0));
   const reset = () => { r = rng(5); data = []; rounds = 0; plan(); };
   const plan = () => { picks = suggest(data, getStrat()); render(); };
   const render = () => { const f = fit(data);
-    draw($("g6"), {h: 320, f, data, picks, truth: $("g6true").checked, yLabel: "score"});
+    draw($("g6"), {h: 500, f, data, picks, truth: $("g6true").checked, yTitle: "Quality score", topTitle: "TOP: what the model predicts", score: acq(f, data, getStrat())});
     $("g6msg").textContent = !data.length ? "No data: flat guess, same uncertainty everywhere. The first 4 points are spread evenly across the range."
       : `${rounds} round${rounds > 1 ? "s" : ""} done. From here on, the selected strategy decides.`; };
   $("g6go").onclick = () => { data = data.concat(picks.map(p => measure(p.x, r))); rounds++; plan(); };
@@ -179,7 +220,8 @@ const r0 = rng(7), START_DATA = START.map(x => measure(x, r0));
     st = Object.fromEntries(S.map((s, i) => [s, {data: base.slice(), r: rng(3 + i)}])); rounds = 0; render(); };
   const render = () => { const show = $("g7true").checked;
     S.forEach(s => { const d = st[s].data, picks = suggest(d, s);
-      draw($("g7" + s), {h: 300, f: fit(d), data: d, picks, truth: show, yLabel: "", fresh: d.slice(CLUSTER.length + 4 * Math.max(rounds - 1, 0))});
+      const f7 = fit(d);
+      draw($("g7" + s), {h: 470, f: f7, data: d, picks, truth: show, yLabel: "", score: acq(f7, d, s, true), fresh: d.slice(CLUSTER.length + 4 * Math.max(rounds - 1, 0))});
       $("g7" + s + "b").textContent = bestOf(d).toFixed(1); });
     $("g7n").textContent = rounds; };
   $("g7go").onclick = () => { S.forEach(s => { const o = st[s]; o.data = o.data.concat(suggest(o.data, s).map(p => measure(p.x, o.r))); }); rounds++; render(); };

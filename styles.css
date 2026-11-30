@@ -89,3 +89,7 @@ footer { color: var(--muted); font-size: .85rem; padding: 0 0 40px; }
   html { scroll-padding-top: 110px; }
   h1 { font-size: 1.7rem; }
 }
+.how { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin-top: 12px; font-size: .95rem; }
+.how .hint { color: var(--muted); font-size: .85rem; }
+.how ol { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 4px; }
+#g4 { touch-action: pan-y; cursor: crosshair; }
