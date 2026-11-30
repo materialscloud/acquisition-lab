@@ -11,12 +11,11 @@ html { scroll-behavior: smooth; scroll-padding-top: 52px; }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 var(--font); }
 a { color: var(--accent-ink); }
 
-/* Matches the app top bar (MZW-3384): 52px, primary cyan, white wordmark in a 230px slot, logo mark only at <=1200px */
+/* Matches the app top bar (MZW-3384, webapp v6.30.10): 52px white, 1px #c2d6e9 bottom border, gradient logo mark 27x24 */
 .top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  height: 52px; padding: 0 16px; background: #01BDD6; color: #e0f7fa; }
-.top img { width: 230px; height: 52px; object-fit: contain; object-position: left center; display: block; }
-@media (max-width: 1200px) { .top img { width: 45px; } }
-.top .title { font-weight: 700; color: #fff; font-size: .95rem; }
+  height: 52px; box-sizing: border-box; padding: 0 16px; background: #fff; color: #424242; border-bottom: 1px solid #c2d6e9; }
+.top img { width: 27.43px; height: 24px; display: block; }
+.top .title { font-weight: 700; color: #424242; font-size: .95rem; }
 
 .layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); max-width: 1440px; margin: 0 auto; }
 nav.side { position: sticky; top: 52px; align-self: start; height: calc(100vh - 52px); overflow-y: auto; padding: 28px 16px 28px 20px; border-right: 1px solid var(--line); }
